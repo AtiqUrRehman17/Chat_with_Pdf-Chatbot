@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Chatbot</title>
+    <!-- Link your CSS -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="chat-container">
+        <h2>PDF Chatbot</h2>
+
+        <input type="file" id="pdf-file" />
+        <button onclick="uploadFile()">Upload PDF</button>
+        <div id="upload-status"></div>
+
+        <div id="chat-box" class="chat-box"></div>
+        <input type="text" id="user-input" placeholder="Ask a question..." />
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+    <script>
+    async function uploadFile() {
+        const fileInput = document.getElementById('pdf-file');
+        const file = fileInput.files[0];
+        if(!file) return;
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const statusDiv = document.getElementById('upload-status');
+        statusDiv.innerText = 'Uploading...';
+
+        const response = await fetch('/upload', {
+            method: 'POST',
+            body: formData
+        });
+        const data = await response.json();
+        statusDiv.innerText = data.message;
+    }
+
+    async function sendMessage() {
+        const input = document.getElementById('user-input');
+        const message = input.value;
+        if(!message) return;
+
+        const chatBox = document.getElementById('chat-box');
+        chatBox.innerHTML += `<div class="user-msg">${message}</div>`;
+        input.value = '';
+
+        const response = await fetch('/ask', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({question: message})
+        });
+        const data = await response.json();
+        chatBox.innerHTML += `<div class="bot-msg">${data.answer}</div>`;
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+    </script>
+</body>
+</html>
